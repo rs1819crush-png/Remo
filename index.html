@@ -1,781 +1,860 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta name="apple-mobile-web-app-capable" content="yes">
+<head>
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="REMO">
   <link rel="manifest" href="./manifest.json">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090d18">
-<title>REMO — Your AI Assistant</title>
-<style>
-  :root {
-    color-scheme: dark;
-    --bg: #090d18;
-    --panel: #111a2b;
-    --panel-2: #0d1423;
-    --line: #243149;
-    --accent: #6d8cff;
-    --accent-2: #9c6dff;
-    --text: #eef3ff;
-    --muted: #9aa8c2;
-    --ok: #8de0b2;
-    --warn: #ffd166;
-    --err: #ff7b8a;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: radial-gradient(circle at 80% 0%, #1b2850 0%, transparent 38%), var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-  .app {
-    max-width: 820px;
-    margin: 0 auto;
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    padding: 14px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 2px 14px;
-    border-bottom: 1px solid var(--line);
-    flex-wrap: wrap;
-  }
-  .brand-wrap {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-right: auto;
-  }
-  .logo {
-    height: 42px;
-    width: 42px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 18px;
-    color: #fff;
-    box-shadow: 0 6px 20px rgba(109, 140, 255, 0.28);
-    flex-shrink: 0;
-  }
-  .brand {
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    line-height: 1.1;
-  }
-  .status {
-    font-size: 12px;
-    color: var(--ok);
-    margin-top: 2px;
-  }
-  .status.demo { color: var(--warn); }
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .pill {
-    border: 1px solid var(--line);
-    background: rgba(17, 26, 43, 0.8);
-    border-radius: 999px;
-    padding: 7px 12px;
-    color: var(--text);
-    font-size: 12px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: border-color 0.2s, background 0.2s, transform 0.1s;
-  }
-  .pill:hover {
-    border-color: var(--accent);
-    background: var(--panel);
-  }
-  .pill:active { transform: scale(0.97); }
-  .pill.danger:hover {
-    border-color: var(--err);
-    color: var(--err);
-  }
-  main {
-    flex: 1;
-    padding: 20px 0 16px;
-    display: flex;
-    flex-direction: column;
-  }
-  .welcome {
-    text-align: center;
-    padding: 28px 8px 20px;
-    margin: auto 0;
-  }
-  .orb {
-    width: 78px;
-    height: 78px;
-    border-radius: 24px;
-    margin: 0 auto 18px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: grid;
-    place-items: center;
-    font-size: 32px;
-    color: #fff;
-    box-shadow: 0 12px 32px rgba(109, 140, 255, 0.3);
-  }
-  h1 {
-    font-size: 26px;
-    margin: 0 0 8px;
-  }
-  .sub {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.5;
-    max-width: 520px;
-    margin: 0 auto;
-  }
-  .quick {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-  }
-  .quick button {
-    border: 1px solid var(--line);
-    background: var(--panel);
-    color: var(--text);
-    border-radius: 999px;
-    padding: 9px 14px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: border-color 0.2s, transform 0.1s;
-  }
-  .quick button:hover {
-    border-color: var(--accent);
-    transform: translateY(-1px);
-  }
-  .messages {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 4px 0 18px;
-  }
-  .msg {
-    max-width: 86%;
-    padding: 12px 15px;
-    border-radius: 18px;
-    line-height: 1.55;
-    font-size: 14px;
-    white-space: pre-wrap;
-    word-break: break-word;
-    animation: fadeUp 0.18s ease-out;
-  }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .msg.user {
-    align-self: flex-end;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-    border-bottom-right-radius: 5px;
-  }
-  .msg.bot {
-    align-self: flex-start;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-bottom-left-radius: 5px;
-  }
-  .msg.system {
-    align-self: center;
-    background: rgba(36, 49, 73, 0.45);
-    border: 1px dashed var(--line);
-    color: var(--muted);
-    font-size: 12px;
-    max-width: 95%;
-    text-align: center;
-  }
-  .typing {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 2px;
-  }
-  .typing span {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    animation: bounce 1.2s infinite ease-in-out;
-  }
-  .typing span:nth-child(2) { animation-delay: 0.15s; }
-  .typing span:nth-child(3) { animation-delay: 0.3s; }
-  @keyframes bounce {
-    0%, 80%, 100% { transform: scale(0.6); opacity: 0.45; }
-    40% { transform: scale(1); opacity: 1; }
-  }
-  .composer {
-    position: sticky;
-    bottom: 0;
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 8px 10px;
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    box-shadow: 0 -6px 24px rgba(9, 13, 24, 0.65);
-  }
-  textarea {
-    flex: 1;
-    resize: none;
-    min-height: 42px;
-    max-height: 130px;
-    background: transparent;
-    border: 0;
-    outline: 0;
-    color: var(--text);
-    font: inherit;
-    font-size: 14px;
-    padding: 9px 4px;
-    line-height: 1.4;
-  }
-  textarea::placeholder { color: #71809b; }
-  .icon-btn {
-    border: 1px solid var(--line);
-    background: var(--panel);
-    color: var(--text);
-    width: 40px;
-    height: 40px;
-    border-radius: 13px;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    font-size: 16px;
-    flex-shrink: 0;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .icon-btn:hover { border-color: var(--accent); }
-  .icon-btn.active {
-    border-color: var(--err);
-    background: rgba(255, 123, 138, 0.15);
-  }
-  .send-btn {
-    border: 0;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-    height: 40px;
-    padding: 0 16px;
-    border-radius: 13px;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .send-btn:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-  .note {
-    text-align: center;
-    color: #71809b;
-    font-size: 11px;
-    padding: 10px 4px 2px;
-  }
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 8, 15, 0.78);
-    backdrop-filter: blur(6px);
-    display: none;
-    place-items: center;
-    padding: 16px;
-    z-index: 50;
-  }
-  .modal-backdrop.open { display: grid; }
-  .modal {
-    width: 100%;
-    max-width: 440px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 20px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  }
-  .modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  .modal-head h2 {
-    margin: 0;
-    font-size: 18px;
-  }
-  .field {
-    margin-bottom: 14px;
-  }
-  .field label {
-    display: block;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-  .field input, .field select {
-    width: 100%;
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 10px 12px;
-    color: var(--text);
-    font: inherit;
-    font-size: 14px;
-    outline: none;
-  }
-  .field input:focus, .field select:focus {
-    border-color: var(--accent);
-  }
-  .hint {
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.45;
-    margin: 0 0 16px;
-  }
-  .modal-actions {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-  }
-  .btn-sec {
-    border: 1px solid var(--line);
-    background: transparent;
-    color: var(--text);
-    border-radius: 12px;
-    padding: 9px 14px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .btn-sec.danger {
-    color: var(--err);
-    border-color: rgba(255, 123, 138, 0.4);
-  }
-  .btn-pri {
-    border: 0;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-    border-radius: 12px;
-    padding: 9px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  @media (min-width: 600px) {
-    .app { padding: 24px; }
-    .welcome { padding-top: 48px; }
-    .msg { font-size: 15px; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d18">
+  <title>REMO - Your AI Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000000'/%3E%3Ctext x='50' y='56' font-size='28' text-anchor='middle' dominant-baseline='middle'%3E%E2%9C%A8%F0%9F%A4%9E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000000'/%3E%3Ctext x='50' y='56' font-size='28' text-anchor='middle' dominant-baseline='middle'%3E%E2%9C%A8%F0%9F%A4%9E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #090d18;
+      --bg-soft: #11182b;
+      --panel: rgba(19, 27, 48, 0.88);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f6ff;
+      --muted: #9aa7c7;
+      --accent: #6c8cff;
+      --accent-2: #8a5cf6;
+      --user-bg: linear-gradient(135deg, #4f6ef7, #7c5cff);
+      --bot-bg: rgba(255, 255, 255, 0.06);
+      --danger: #ff6b6b;
+      --ok: #38d399;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: radial-gradient(circle at top right, #182347 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 13, 24, 0.78);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #000000;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+    }
+
+    .badge.live {
+      color: var(--ok);
+      border-color: rgba(56, 211, 153, 0.35);
+      background: rgba(56, 211, 153, 0.1);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    main.chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .welcome {
+      margin: auto;
+      max-width: 560px;
+      text-align: center;
+      padding: 26px 20px;
+      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+
+    .welcome h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(108, 140, 255, 0.12);
+      color: #cdd9ff;
+      border: 1px solid rgba(108, 140, 255, 0.3);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+      background: rgba(108, 140, 255, 0.22);
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bot-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.system {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 7px 12px;
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .composer-wrap {
+      padding: 12px 18px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(9, 13, 24, 0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 10px;
+    }
+
+    .input-row textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+      resize: none;
+      max-height: 140px;
+      padding: 6px 4px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn.primary {
+      background: var(--user-bg);
+      border-color: transparent;
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hint-bar {
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #121a30;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .modal p.sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1020;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--user-bg);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: rgba(255, 107, 107, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div class="brand-wrap">
-      <div class="logo">R</div>
-      <div>
-        <div class="brand">REMO</div>
-        <div class="status" id="statusText">● Demo Mode ready</div>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">✨</div>
+        <div>
+          <h1>REMO</h1>
+          <small>Your AI Assistant</small>
+        </div>
       </div>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="pill" id="settingsBtn">⚙ API Settings</button>
-      <button type="button" class="pill danger" id="clearBtn">🗑 Clear Chat</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="welcome" id="welcome">
-      <div class="orb">✦</div>
-      <h1>Namaste! Main REMO hoon.</h1>
-      <div class="sub">
-        Mujhse kuch bhi poochho! Bina API key ke smart Demo Mode chalega, ya <b>API Settings</b> mein apni Gemini key daal kar live AI use karo.
+      <div class="header-actions">
+        <span id="modeBadge" class="badge">Demo Mode</span>
+        <button id="apiSettingsBtn" class="btn-ghost" type="button">API Settings</button>
       </div>
-      <div class="quick">
-        <button type="button" onclick="quickAsk('Tum kya kar sakte ho?')">Tum kya kar sakte ho?</button>
-        <button type="button" onclick="quickAsk('/help')">/help commands</button>
-        <button type="button" onclick="quickAsk('/demo')">/demo mode</button>
-        <button type="button" onclick="quickAsk('Mujhe ek short motivation line do')">Motivation do</button>
+    </header>
+
+    <main class="chat">
+      <section id="welcome" class="welcome">
+        <h2>✨ Namaste! Main REMO hoon</h2>
+        <p>Keyless Demo Mode mein aap commands, motivation, coding tips aur general guidance try kar sakte hain. Live Gemini AI ke liye upar <strong>API Settings</strong> mein apni key save karein.</p>
+        <div class="chips">
+          <button class="chip" type="button" data-prompt="/help">/help</button>
+          <button class="chip" type="button" data-prompt="Mujhe thoda motivate karo">Motivation</button>
+          <button class="chip" type="button" data-prompt="Aaj ki news kaise dekhu?">News Guide</button>
+          <button class="chip" type="button" data-prompt="Coding tips do">Coding Tips</button>
+        </div>
+      </section>
+      <div id="messages" class="messages"></div>
+    </main>
+
+    <div class="composer-wrap">
+      <div class="input-row">
+        <textarea id="promptInput" rows="1" placeholder="REMO se kuch poochhein... (ya /help likhein)"></textarea>
+        <button id="micBtn" class="icon-btn" type="button" title="Voice Input" aria-label="Voice Input">🎙️</button>
+        <button id="sendBtn" class="icon-btn primary" type="button" title="Send" aria-label="Send">➤</button>
       </div>
-    </section>
-    <section class="messages" id="messages" aria-live="polite"></section>
-  </main>
-
-  <form class="composer" id="form">
-    <button type="button" class="icon-btn" id="mic" aria-label="Voice input" title="Voice input">🎙</button>
-    <textarea id="input" rows="1" placeholder="Message REMO... (try /help, /demo, /clear)"></textarea>
-    <button type="submit" class="send-btn" id="sendBtn">Send</button>
-  </form>
-  <div class="note" id="note">Keyless Demo Mode active · Apni Gemini API key sirf browser ke localStorage mein save hoti hai.</div>
-</div>
-
-<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-head">
-      <h2 id="modalTitle">REMO BYOK Settings</h2>
-      <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close">✕</button>
-    </div>
-    <div class="field">
-      <label for="apiKeyInput">Gemini API Key (BYOK)</label>
-      <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="modelSelect">Gemini Model</label>
-      <select id="modelSelect">
-        <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
-        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-      </select>
-    </div>
-    <p class="hint">
-      Aapki API key sirf aapke browser ke <code>localStorage</code> mein save hoti hai aur seedhe Google Gemini API ko call karti hai. Key khali chhodne par REMO Keyless Demo Mode mein kaam karega.
-    </p>
-    <div class="modal-actions">
-      <button type="button" class="btn-sec danger" id="removeKeyBtn">Remove Key</button>
-      <button type="button" class="btn-sec" id="cancelModalBtn">Cancel</button>
-      <button type="button" class="btn-pri" id="saveSettingsBtn">Save Settings</button>
+      <div class="hint-bar">
+        <span>Commands: /help, /demo, /clear</span>
+        <span>Enter = Send • Shift+Enter = New line</span>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-const STORAGE_KEYS = {
-  apiKey: 'remo_gemini_api_key',
-  model: 'remo_gemini_model',
-  history: 'remo_chat_history'
-};
+  <div id="apiModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Gemini API Settings</h3>
+      <p class="sub">Aapki API key sirf aapke browser ke localStorage mein save hoti hai. Bina key ke REMO Keyless Demo Mode mein chalta hai.</p>
+      <div class="field">
+        <label for="apiKeyInput">Gemini API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="modelSelect">Gemini Model</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button id="clearApiBtn" class="btn-danger" type="button">Remove Key</button>
+        <button id="closeModalBtn" class="btn-ghost" type="button">Cancel</button>
+        <button id="saveApiBtn" class="btn-primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
 
-const messagesEl = document.getElementById('messages');
-const welcomeEl = document.getElementById('welcome');
-const inputEl = document.getElementById('input');
-const formEl = document.getElementById('form');
-const sendBtn = document.getElementById('sendBtn');
-const statusText = document.getElementById('statusText');
-const noteEl = document.getElementById('note');
-const modalBackdrop = document.getElementById('modalBackdrop');
-const apiKeyInput = document.getElementById('apiKeyInput');
-const modelSelect = document.getElementById('modelSelect');
+  <script>
+    const STORAGE_KEYS = {
+      apiKey: 'remo_gemini_api_key',
+      model: 'remo_gemini_model',
+      history: 'remo_chat_history'
+    };
 
-let chatHistory = [];
-let isBusy = false;
+    const messagesEl = document.getElementById('messages');
+    const welcomeEl = document.getElementById('welcome');
+    const inputEl = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const micBtn = document.getElementById('micBtn');
+    const modeBadge = document.getElementById('modeBadge');
+    const apiSettingsBtn = document.getElementById('apiSettingsBtn');
+    const apiModal = document.getElementById('apiModal');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelSelect = document.getElementById('modelSelect');
+    const saveApiBtn = document.getElementById('saveApiBtn');
+    const clearApiBtn = document.getElementById('clearApiBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
 
-function getApiKey() {
-  return (localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
-}
+    let chatHistory = [];
+    let isBusy = false;
 
-function getModel() {
-  return localStorage.getItem(STORAGE_KEYS.model) || 'gemini-2.5-flash';
-}
-
-function updateStatusUI() {
-  const key = getApiKey();
-  const model = getModel();
-  if (key) {
-    statusText.textContent = '● Gemini AI (' + model + ')';
-    statusText.classList.remove('demo');
-    noteEl.textContent = 'BYOK active (' + model + ') · Key sirf aapke browser ke localStorage mein saved hai.';
-  } else {
-    statusText.textContent = '● Demo Mode ready';
-    statusText.classList.add('demo');
-    noteEl.textContent = 'Keyless Demo Mode active · Live AI ke liye API Settings mein Gemini key add karein.';
-  }
-}
-
-function saveHistory() {
-  localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(chatHistory));
-}
-
-function renderMessage(text, role) {
-  welcomeEl.style.display = 'none';
-  const div = document.createElement('div');
-  div.className = 'msg ' + role;
-  div.textContent = text;
-  messagesEl.appendChild(div);
-  div.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  return div;
-}
-
-function loadHistory() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.history);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length) {
-      chatHistory = parsed;
-      chatHistory.forEach(item => renderMessage(item.text, item.role));
+    function getApiKey() {
+      return (localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
     }
-  } catch (e) {
-    chatHistory = [];
-  }
-}
 
-function addAndSaveMessage(text, role) {
-  if (role === 'user' || role === 'bot') {
-    chatHistory.push({ role, text });
-    if (chatHistory.length > 60) chatHistory = chatHistory.slice(-60);
-    saveHistory();
-  }
-  return renderMessage(text, role);
-}
+    function getModel() {
+      return (localStorage.getItem(STORAGE_KEYS.model) || '').trim() || 'gemini-2.5-flash';
+    }
 
-function clearChat() {
-  chatHistory = [];
-  localStorage.removeItem(STORAGE_KEYS.history);
-  messagesEl.innerHTML = '';
-  welcomeEl.style.display = '';
-}
+    function updateModeBadge() {
+      const hasKey = Boolean(getApiKey());
+      modeBadge.textContent = hasKey ? ('Live: ' + getModel()) : 'Demo Mode';
+      modeBadge.classList.toggle('live', hasKey);
+    }
 
-function showTyping() {
-  welcomeEl.style.display = 'none';
-  const div = document.createElement('div');
-  div.className = 'msg bot';
-  div.id = 'typingIndicator';
-  div.innerHTML = '<div class="typing" aria-label="REMO is typing"><span></span><span></span><span></span></div>';
-  messagesEl.appendChild(div);
-  div.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  return div;
-}
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(chatHistory));
+      } catch (e) {}
+    }
 
-function removeTyping() {
-  const el = document.getElementById('typingIndicator');
-  if (el) el.remove();
-}
+    function renderMessage(text, role) {
+      welcomeEl.style.display = 'none';
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      return div;
+    }
 
-function demoReply(q) {
-  const s = q.toLowerCase().trim();
-  if (/^(hi|hello|hey|namaste|नमस्ते|hii)\b/.test(s)) {
-    return 'Namaste! Main REMO hoon. Abhi main Keyless Demo Mode mein hoon — aap /help try kar sakte hain ya mujhse kuch bhi poochh sakte hain!';
-  }
-  if (/kya kar sakte|who are you|about|features/.test(s)) {
-    return 'Main REMO hoon — aapka AI assistant! Demo Mode mein main smart fallback replies aur /help, /demo, /clear commands support karta hoon. Agar aap API Settings mein apni Gemini key daalte hain, to main live Gemini AI se jawab doonga.';
-  }
-  if (/motivat|quote|inspire/.test(s)) {
-    return 'Chhote steps roz lene se hi bade goals achieve hote hain. Lage raho — aaj ka ek chhota progress kal ki badi jeet banega!';
-  }
-  if (/time|samay|date|tareekh/.test(s)) {
-    return 'Abhi ka local time hai: ' + new Date().toLocaleString('en-IN') + '.';
-  }
-  if (/joke|funny|hasao/.test(s)) {
-    return 'Programmer ne chai banayi, code likha, aur bola: "Bug nahi hai, ye toh feature hai!" 😄';
-  }
-  if (/code|html|js|javascript|python|css/.test(s)) {
-    return 'Coding help chahiye? Demo Mode mein main basic tips de sakta hoon. Full code generation aur debugging ke liye API Settings mein apni Gemini API key add karein!';
-  }
-  return 'Demo Mode Reply: Maine aapka message "' + q + '" padh liya hai. Live AI answers ke liye upar "API Settings" mein apni Gemini key (AIza...) save karein, ya /help likh kar commands dekhein.';
-}
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.history);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          chatHistory = parsed;
+          chatHistory.forEach(item => renderMessage(item.text, item.role));
+        }
+      } catch (e) {
+        chatHistory = [];
+      }
+    }
 
-async function callGemini(prompt) {
-  const apiKey = getApiKey();
-  const model = getModel();
-  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    function addAndSaveMessage(text, role) {
+      if (role === 'user' || role === 'bot') {
+        chatHistory.push({ role, text });
+        if (chatHistory.length > 60) chatHistory = chatHistory.slice(-60);
+        saveHistory();
+      }
+      return renderMessage(text, role);
+    }
 
-  const recent = chatHistory.slice(-12).map(m => ({
-    role: m.role === 'user' ? 'user' : 'model',
-    parts: [{ text: m.text }]
-  }));
+    function clearChat() {
+      chatHistory = [];
+      localStorage.removeItem(STORAGE_KEYS.history);
+      messagesEl.innerHTML = '';
+      welcomeEl.style.display = '';
+    }
 
-  const body = {
-    systemInstruction: {
-      parts: [{
-        text: 'You are REMO, a helpful, friendly AI assistant. Reply concisely and clearly in the user\'s language (Hinglish, Hindi, or English).'
-      }]
-    },
-    contents: recent.length ? recent : [{ role: 'user', parts: [{ text: prompt }] }]
-  };
+    function showTyping() {
+      welcomeEl.style.display = 'none';
+      const div = document.createElement('div');
+      div.className = 'msg bot';
+      div.id = 'typingIndicator';
+      div.innerHTML = '<div class="typing" aria-label="REMO is typing"><span></span><span></span><span></span></div>';
+      messagesEl.appendChild(div);
+      div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      return div;
+    }
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
+    function removeTyping() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
 
-  const data = await res.json();
-  if (!res.ok) {
-    const errMsg = data && data.error && data.error.message ? data.error.message : ('HTTP ' + res.status);
-    throw new Error(errMsg);
-  }
-  const candidate = data.candidates && data.candidates[0];
-  const parts = candidate && candidate.content && candidate.content.parts;
-  const replyText = parts ? parts.map(p => p.text || '').join('').trim() : '';
-  return replyText || 'Mujhe Gemini se empty response mila. Dobara try karein.';
-}
+    function demoReply(q) {
+      const s = q.toLowerCase().trim();
 
-function handleCommand(cmd) {
-  const lower = cmd.toLowerCase();
-  if (lower === '/clear') {
-    clearChat();
-    renderMessage('Chat history clear ho gayi hai.', 'system');
-    return true;
-  }
-  if (lower === '/help') {
-    addAndSaveMessage(cmd, 'user');
-    addAndSaveMessage(
-      'REMO Commands:\n' +
-      '• /help — Available commands aur modes ki jaankari\n' +
-      '• /demo — Keyless Demo Mode ke baare mein jaanein\n' +
-      '• /clear — Saari chat history clear karein\n\n' +
-      'Tip: Live AI replies ke liye header mein "API Settings" par click karke apni Gemini API key add karein.',
-      'bot'
-    );
-    return true;
-  }
-  if (lower === '/demo') {
-    addAndSaveMessage(cmd, 'user');
-    const modeNote = getApiKey()
-      ? 'Aapke paas abhi Gemini API key saved hai, lekin agar aap key remove kar dein to REMO Keyless Demo Mode mein smart fallback replies deta hai.'
-      : 'Abhi Keyless Demo Mode active hai! Bina kisi API key ke aap commands, typing animation, aur smart fallback replies test kar sakte hain.';
-    addAndSaveMessage(modeNote, 'bot');
-    return true;
-  }
-  return false;
-}
+      if (/^(hi|hello|hey|namaste|namaskar|hii|hola)\b/.test(s)) {
+        return 'Namaste! Main REMO hoon. Abhi main Keyless Demo Mode mein hoon.\n\nAap mujhse yeh poochh sakte hain:\n• Motivation ya quotes\n• Coding aur web dev tips\n• Current time/date ya jokes\n• Commands: /help, /demo, /clear\n\nLive AI answers ke liye upar "API Settings" mein apni Gemini API key add karein.';
+      }
 
-async function send(q) {
-  if (isBusy) return;
-  const text = (q !== undefined ? q : inputEl.value).trim();
-  if (!text) return;
+      if (/news|khabar|samachar|headlines|taaza|breaking/.test(s)) {
+        return 'Keyless Demo Mode offline kaam karta hai, isliye main abhi live breaking news fetch nahi kar sakta.\n\nGuidance:\n1. Live AI summaries ke liye "API Settings" mein apni Gemini API key add karein.\n2. Taaza aur verified news ke liye aap Google News, BBC, All India Radio (AIR), ya PIB check kar sakte hain.\n\nAgar aap chahein to main aapko motivation, coding tips, ya general guidance de sakta hoon!';
+      }
 
-  inputEl.value = '';
-  inputEl.style.height = 'auto';
+      if (/motivat|quote|inspire|udaas|sad|demotivat|himmat|stress|tired/.test(s)) {
+        const quotes = [
+          'Chhote steps roz lene se hi bade goals achieve hote hain. Aaj ka ek chhota progress kal ki badi jeet banega!',
+          'Perfection ka wait mat karo — shuruat karo, seekho, aur har din 1% better bano.',
+          'Mushkil waqt permanent nahi hota, lekin aapki consistency aur himmat aapko aage le jaati hai. Ek gehri saans lo aur next small step uthao!'
+        ];
+        return quotes[Math.floor(Math.random() * quotes.length)];
+      }
 
-  if (text.startsWith('/') && handleCommand(text)) return;
+      if (/time|samay|date|tareekh|aaj kya din/.test(s)) {
+        return 'Abhi ka local date aur time hai: ' + new Date().toLocaleString('en-IN') + '.';
+      }
 
-  isBusy = true;
-  sendBtn.disabled = true;
-  addAndSaveMessage(text, 'user');
-  showTyping();
+      if (/joke|funny|hasao|mazak/.test(s)) {
+        return 'Programmer ne chai banayi, code likha, aur bola: "Bug nahi hai, yeh toh undocumented feature hai!" 😄';
+      }
 
-  try {
-    if (getApiKey()) {
-      const aiText = await callGemini(text);
-      removeTyping();
-      addAndSaveMessage(aiText, 'bot');
+      if (/code|html|css|javascript|\bjs\b|python|bug|error|api|react|git/.test(s)) {
+        return 'Coding Tip (Demo Mode):\n• Console/Network tab mein exact error check karein.\n• Chhote functions banakar step-by-step test karein.\n• Git commit karne se pehle changes review karein.\n\nFull code generation aur debugging ke liye "API Settings" mein Gemini API key save karein.';
+      }
+
+      if (/kya kar sakte|who are you|about|features|help|kaise|what|why|how|\?/.test(s)) {
+        return 'Main REMO hoon — aapka AI assistant!\n\nDemo Mode mein available features:\n• Built-in replies (motivation, coding tips, time/date, jokes, news guidance)\n• Slash commands: /help, /demo, /clear\n• Browser localStorage mein chat history save hoti hai\n\nLive Gemini AI mode on karne ke liye header mein "API Settings" par click karke apni Gemini API key enter karein.';
+      }
+
+      return 'Abhi REMO Keyless Demo Mode mein hai, isliye live AI reasoning available nahi hai.\n\nAap yeh try kar sakte hain:\n• "Mujhe motivate karo" — motivational quotes ke liye\n• "News kaise dekhu?" — news guidance ke liye\n• "Coding tips do" — dev tips ke liye\n• "/help" — saare commands dekhne ke liye\n\nCustom aur detailed AI answers ke liye upar "API Settings" mein apni Gemini API key save karein.';
+    }
+
+    async function callGemini(prompt) {
+      const apiKey = getApiKey();
+      const model = getModel();
+
+      if (!apiKey) {
+        throw new Error('Gemini API key missing hai. Header mein "API Settings" par click karke key save karein.');
+      }
+
+      const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+        encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+
+      const recent = chatHistory.slice(-12).map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }]
+      }));
+
+      const body = {
+        systemInstruction: {
+          parts: [{
+            text: 'You are REMO, a helpful, friendly AI assistant. Reply concisely and clearly in the user\'s language (Hinglish, Hindi, or English).'
+          }]
+        },
+        contents: recent.length ? recent : [{ role: 'user', parts: [{ text: prompt }] }]
+      };
+
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      } catch (networkErr) {
+        throw new Error('Network error: Internet connection check karein ya thodi der baad dubara try karein.');
+      }
+
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        data = null;
+      }
+
+      if (!res.ok) {
+        const rawMsg = (data && data.error && data.error.message) ? data.error.message : '';
+        const statusStr = (data && data.error && data.error.status) ? data.error.status : '';
+        const combined = rawMsg + ' ' + statusStr;
+
+        if (
+          res.status === 401 ||
+          res.status === 403 ||
+          (res.status === 400 && /api.?key|invalid|expired|permission|unauthenticated/i.test(combined))
+        ) {
+          throw new Error('Invalid ya expired API key: Kripya "API Settings" mein jaakar sahi Gemini API key enter karein.');
+        }
+
+        if (res.status === 429 || /quota|resource_exhausted|rate.?limit/i.test(combined)) {
+          throw new Error('Quota exceed ho gaya hai (429): Gemini API limit poori ho gayi hai. Thodi der baad try karein ya doosra model/key use karein.');
+        }
+
+        if (res.status === 404 || /not found/i.test(rawMsg)) {
+          throw new Error('Model "' + model + '" available nahi hai. "API Settings" mein doosra Gemini model select karein.');
+        }
+
+        throw new Error('Gemini API Error (HTTP ' + res.status + '): ' + (rawMsg || 'Request fail ho gayi.'));
+      }
+
+      if (!data || typeof data !== 'object') {
+        throw new Error('Unexpected response: Gemini server se valid JSON data nahi mila.');
+      }
+
+      if (data.promptFeedback && data.promptFeedback.blockReason) {
+        throw new Error('Response blocked (' + data.promptFeedback.blockReason + '): Kripya apna prompt thoda change karke try karein.');
+      }
+
+      const candidate = Array.isArray(data.candidates) ? data.candidates[0] : null;
+      if (!candidate) {
+        throw new Error('Unexpected response: Gemini se koi answer candidate nahi mila.');
+      }
+
+      if (candidate.finishReason === 'SAFETY') {
+        throw new Error('Safety filter ke kaaran response block kiya gaya. Kripya prompt modify karein.');
+      }
+
+      const parts = candidate.content && Array.isArray(candidate.content.parts) ? candidate.content.parts : null;
+      const replyText = parts ? parts.map(p => p.text || '').join('').trim() : '';
+
+      if (!replyText) {
+        throw new Error('Unexpected response: Gemini se empty reply mila. Dubara try karein.');
+      }
+
+      return replyText;
+    }
+
+    function handleCommand(cmd) {
+      const lower = cmd.toLowerCase();
+      if (lower === '/clear') {
+        clearChat();
+        renderMessage('Chat history clear ho gayi hai.', 'system');
+        return true;
+      }
+      if (lower === '/help') {
+        addAndSaveMessage(cmd, 'user');
+        addAndSaveMessage(
+          'REMO Commands:\n' +
+          '• /help - Available commands aur modes ki jaankari\n' +
+          '• /demo - Keyless Demo Mode ke baare mein jaanein\n' +
+          '• /clear - Saari chat history clear karein\n\n' +
+          'Tip: Live AI replies ke liye header mein "API Settings" par click karke apni Gemini API key add karein.',
+          'bot'
+        );
+        return true;
+      }
+      if (lower === '/demo') {
+        addAndSaveMessage(cmd, 'user');
+        const modeNote = getApiKey()
+          ? 'Aapke paas abhi Gemini API key saved hai, lekin agar aap key remove kar dein to REMO Keyless Demo Mode mein smart built-in replies deta hai.'
+          : 'Abhi Keyless Demo Mode active hai! Bina kisi API key ke aap commands, motivation, coding tips, news guidance, aur built-in replies use kar sakte hain.';
+        addAndSaveMessage(modeNote, 'bot');
+        return true;
+      }
+      return false;
+    }
+
+    async function send(q) {
+      if (isBusy) return;
+      const text = (q !== undefined ? q : inputEl.value).trim();
+      if (!text) return;
+
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+
+      if (text.startsWith('/') && handleCommand(text)) return;
+
+      isBusy = true;
+      sendBtn.disabled = true;
+      addAndSaveMessage(text, 'user');
+      showTyping();
+
+      try {
+        let reply;
+        if (getApiKey()) {
+          reply = await callGemini(text);
+        } else {
+          await new Promise(r => setTimeout(r, 420));
+          reply = demoReply(text);
+        }
+        removeTyping();
+        addAndSaveMessage(reply, 'bot');
+      } catch (err) {
+        removeTyping();
+        addAndSaveMessage('⚠️ ' + (err && err.message ? err.message : 'Kuch error aa gaya. Dubara try karein.'), 'bot');
+      } finally {
+        isBusy = false;
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    function openModal() {
+      apiKeyInput.value = getApiKey();
+      modelSelect.value = getModel();
+      apiModal.classList.add('open');
+    }
+
+    function closeModal() {
+      apiModal.classList.remove('open');
+    }
+
+    apiSettingsBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    apiModal.addEventListener('click', (e) => {
+      if (e.target === apiModal) closeModal();
+    });
+
+    saveApiBtn.addEventListener('click', () => {
+      const key = apiKeyInput.value.trim();
+      const model = modelSelect.value;
+      if (key) {
+        localStorage.setItem(STORAGE_KEYS.apiKey, key);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.apiKey);
+      }
+      localStorage.setItem(STORAGE_KEYS.model, model);
+      updateModeBadge();
+      closeModal();
+      renderMessage(key ? ('Gemini API settings saved (' + model + ').') : 'API key removed. Keyless Demo Mode active.', 'system');
+    });
+
+    clearApiBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.apiKey);
+      apiKeyInput.value = '';
+      updateModeBadge();
+      closeModal();
+      renderMessage('API key removed. Keyless Demo Mode active.', 'system');
+    });
+
+    sendBtn.addEventListener('click', () => send());
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+
+    inputEl.addEventListener('input', () => {
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+    });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const p = chip.getAttribute('data-prompt');
+        if (p) send(p);
+      });
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = false;
+      micBtn.addEventListener('click', () => {
+        try {
+          recognition.start();
+          micBtn.textContent = '🔴';
+        } catch (e) {}
+      });
+      recognition.onresult = (event) => {
+        const transcript = event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
+        if (transcript) {
+          inputEl.value = (inputEl.value ? inputEl.value + ' ' : '') + transcript;
+          inputEl.focus();
+        }
+      };
+      recognition.onend = () => { micBtn.textContent = '🎙️'; };
+      recognition.onerror = () => { micBtn.textContent = '🎙️'; };
     } else {
-      await new Promise(r => setTimeout(r, 650));
-      removeTyping();
-      addAndSaveMessage(demoReply(text), 'bot');
+      micBtn.style.display = 'none';
     }
-  } catch (err) {
-    removeTyping();
-    addAndSaveMessage('Gemini API error: ' + err.message + '\n(API Settings mein apni key aur model check karein.)', 'bot');
-  } finally {
-    isBusy = false;
-    sendBtn.disabled = false;
-    inputEl.focus();
-  }
-}
 
-function quickAsk(q) {
-  send(q);
-}
-
-function openModal() {
-  apiKeyInput.value = getApiKey();
-  modelSelect.value = getModel();
-  modalBackdrop.classList.add('open');
-  modalBackdrop.setAttribute('aria-hidden', 'false');
-}
-
-function closeModal() {
-  modalBackdrop.classList.remove('open');
-  modalBackdrop.setAttribute('aria-hidden', 'true');
-}
-
-document.getElementById('settingsBtn').addEventListener('click', openModal);
-document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-modalBackdrop.addEventListener('click', e => {
-  if (e.target === modalBackdrop) closeModal();
-});
-
-document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-  const key = apiKeyInput.value.trim();
-  const model = modelSelect.value;
-  if (key) {
-    localStorage.setItem(STORAGE_KEYS.apiKey, key);
-  } else {
-    localStorage.removeItem(STORAGE_KEYS.apiKey);
-  }
-  localStorage.setItem(STORAGE_KEYS.model, model);
-  updateStatusUI();
-  closeModal();
-  renderMessage(key ? 'Settings saved! Gemini AI (' + model + ') active hai.' : 'Key removed. Keyless Demo Mode active hai.', 'system');
-});
-
-document.getElementById('removeKeyBtn').addEventListener('click', () => {
-  apiKeyInput.value = '';
-  localStorage.removeItem(STORAGE_KEYS.apiKey);
-  updateStatusUI();
-  closeModal();
-  renderMessage('API key remove ho gayi. Keyless Demo Mode active hai.', 'system');
-});
-
-document.getElementById('clearBtn').addEventListener('click', () => {
-  clearChat();
-});
-
-formEl.addEventListener('submit', e => {
-  e.preventDefault();
-  send();
-});
-
-inputEl.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    send();
-  }
-});
-
-inputEl.addEventListener('input', () => {
-  inputEl.style.height = 'auto';
-  inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + 'px';
-});
-
-const micBtn = document.getElementById('mic');
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SpeechRecognition) {
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'hi-IN';
-  recognition.interimResults = false;
-  micBtn.addEventListener('click', () => {
-    try {
-      micBtn.classList.add('active');
-      recognition.start();
-    } catch (e) {}
-  });
-  recognition.onresult = e => {
-    const transcript = e.results[0][0].transcript;
-    inputEl.value = transcript;
-    micBtn.classList.remove('active');
-    send();
-  };
-  recognition.onerror = () => micBtn.classList.remove('active');
-  recognition.onend = () => micBtn.classList.remove('active');
-} else {
-  micBtn.style.display = 'none';
-}
-
-updateStatusUI();
-loadHistory();
-</script>
+    updateModeBadge();
+    loadHistory();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('ServiceWorker registration failed:', err);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
